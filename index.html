@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲排盤 v0.13</title>
+<title>奇門遁甲排盤 v0.14</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>奇門遁甲排盤 <span class="version">v0.13</span></h1>
+  <h1>奇門遁甲排盤 <span class="version">v0.14</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局・無廣告原型</div>
 
   <div class="card">
@@ -109,7 +109,8 @@
   </div>
 
   <div class="card" style="margin-top:12px">
-    <div style="font-weight:700;margin-bottom:8px">分析：事業工作</div>
+    <div style="font-weight:700;margin-bottom:8px">分析</div>
+    <div id="catBtns" style="margin-bottom:8px"></div>
     <div id="analysis" style="font-size:14px;line-height:1.8"></div>
   </div>
   <div class="card footer" style="margin-top:12px">
@@ -118,7 +119,7 @@
     2. 值符星／值使門落中五宮時寄坤二宮；旬首遁儀在中五宮時取坤二原星原門。<br>
     3. 刑標記暫只標寄干擊刑：四局截圖中唯一「刑」字在寄干，天盤六儀擊刑未見標記，
     同傳統標法可能唔同，待更多截圖確認先補。<br>
-    節氣時刻以天文算法計太陽視黃經，誤差約一分鐘內；分析第一版：事業工作，透明計分，權重可調。
+    節氣時刻以天文算法計太陽視黃經，誤差約一分鐘內；分析：事業／財運／感情／健康，透明計分，權重可調。
   </div>
 </div>
 
@@ -127,6 +128,12 @@
 (function () {
   'use strict';
   var dtInput = document.getElementById('dt');
+  var currentCat = '事業工作';
+  var cats = ['事業工作','財運生意','感情婚姻','健康疾病'];
+  function drawCatBtns(){ document.getElementById('catBtns').innerHTML = cats.map(function(c){
+    return '<button data-cat="'+c+'" style="margin-right:6px;padding:6px 10px;border-radius:8px;border:1px solid #999;background:'+(c===currentCat?'#0a1633':'#fff')+';color:'+(c===currentCat?'#fff':'#111')+'">'+c+'</button>'; }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#catBtns button'), function(b){ b.onclick=function(){ currentCat=b.getAttribute('data-cat'); drawCatBtns(); render(); }; }); }
+  drawCatBtns();
   var shiyouInput = document.getElementById('shiyou');
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -177,7 +184,7 @@
       + wang;
 
     var order = [4, 9, 2, 3, 5, 7, 8, 1, 6]; // 南上北下
-    var a = Qimen.analyzeCareer(r);
+    var a = Qimen.analyze(r, currentCat);
     document.getElementById('analysis').innerHTML =
       a.items.map(function (i) {
         return '<div>' + (i.score > 0 ? '＋' : i.score < 0 ? '－' : '○') + ' ' + i.label + '：' + i.reason + '（' + (i.score > 0 ? '+' : '') + i.score + '）<div style="color:#777;font-size:12.5px;margin-left:18px">' + (i.explain || '') + '</div></div>';

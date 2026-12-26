@@ -1,5 +1,5 @@
 /*
- * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.13
+ * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.14
  *
  * 設定跟 Papa 現有 app「奇門」實用廣告版 v7.88 截圖：
  *   時家奇門、轉盤、拆補、神煞系統確定、暗干取八門對應地盤、繁體中文。
@@ -474,18 +474,19 @@
       || cells.filter(function (c) { return c.diPanGan === stem; })[0]
       || cells.filter(function (c) { return c.jiGan === stem; })[0];
   }
-  function checkPalace(items, label, cell, r) {
+  function checkPalace(items, label, cell, r, sign) {
+    sign = sign || 1;
     if (!cell) return;
     var wang = r.wangShuai[cell.element];
-    items.push({ label: label + '落' + cell.name + '（' + cell.element + '）旺衰', score: WANG_SCORE[wang], reason: cell.element + wang, explain: EXPLAIN.wang[wang] });
-    if (cell.gate) items.push({ label: label + '宮門', score: GATE_LUCK[cell.gate], reason: cell.gate, explain: EXPLAIN.gate[cell.gate] });
-    if (cell.star) items.push({ label: label + '宮星', score: STAR_LUCK[cell.star], reason: cell.star, explain: EXPLAIN.star[cell.star] });
-    if (cell.god) items.push({ label: label + '宮神', score: GOD_LUCK[cell.god], reason: cell.god, explain: EXPLAIN.god[cell.god] });
-    if (cell.isMenPo) items.push({ label: label + '門迫', score: -2, reason: cell.gate + '受' + cell.name + '剋', explain: '門受宮剋，事情受環境壓制，推行困難' });
-    if (cell.isMu || cell.isMuJi) items.push({ label: label + '入墓', score: -2, reason: '天盤干入墓', explain: '入墓主力量收藏、停滯，難以發揮' });
-    if (cell.isXing) items.push({ label: label + '擊刑', score: -2, reason: '天盤干擊刑', explain: '擊刑主刑傷、糾紛、內耗' });
-    if (cell.isHourKong || cell.isDayKong) items.push({ label: label + '空亡', score: -1, reason: (cell.isHourKong ? '時空' : '日空'), explain: '空亡主落空、力量減弱，待填實' });
-    if (cell.isMa) items.push({ label: label + '馬星', score: 1, reason: '驛馬主動', explain: '馬星主走動、變動、出行有利' });
+    items.push({ label: label + '落' + cell.name + '（' + cell.element + '）旺衰', score: sign * (WANG_SCORE[wang]), reason: cell.element + wang, explain: EXPLAIN.wang[wang] });
+    if (cell.gate) items.push({ label: label + '宮門', score: sign * (GATE_LUCK[cell.gate]), reason: cell.gate, explain: EXPLAIN.gate[cell.gate] });
+    if (cell.star) items.push({ label: label + '宮星', score: sign * (STAR_LUCK[cell.star]), reason: cell.star, explain: EXPLAIN.star[cell.star] });
+    if (cell.god) items.push({ label: label + '宮神', score: sign * (GOD_LUCK[cell.god]), reason: cell.god, explain: EXPLAIN.god[cell.god] });
+    if (cell.isMenPo) items.push({ label: label + '門迫', score: sign * (-2), reason: cell.gate + '受' + cell.name + '剋', explain: '門受宮剋，事情受環境壓制，推行困難' });
+    if (cell.isMu || cell.isMuJi) items.push({ label: label + '入墓', score: sign * (-2), reason: '天盤干入墓', explain: '入墓主力量收藏、停滯，難以發揮' });
+    if (cell.isXing) items.push({ label: label + '擊刑', score: sign * (-2), reason: '天盤干擊刑', explain: '擊刑主刑傷、糾紛、內耗' });
+    if (cell.isHourKong || cell.isDayKong) items.push({ label: label + '空亡', score: sign * (-1), reason: (cell.isHourKong ? '時空' : '日空'), explain: '空亡主落空、力量減弱，待填實' });
+    if (cell.isMa) items.push({ label: label + '馬星', score: sign * (1), reason: '驛馬主動', explain: '馬星主走動、變動、出行有利' });
   }
   function relation(a, b) {
     if (a === b) return { score: 1, text: '比和' };
@@ -494,25 +495,43 @@
     if (CTL[b] === a) return { score: -2, text: '剋我' };
     return { score: 1, text: '我剋（可控）' };
   }
-  function analyzeCareer(r) {
+function palaceOfGod(r, god) { return Object.values(r.palaces).filter(function (c) { return c.god === god; })[0]; }
+  function palaceOfStar(r, star) { return Object.values(r.palaces).filter(function (c) { return c.star === star; })[0]; }
+  function analyze(r, category) {
     var items = [];
-    var kai = palaceOfGate(r, '開門');
-    checkPalace(items, '開門（事業用神）', kai, r);
-    var zhiFuCell = r.palaces[r.zhiFu.palace];
-    checkPalace(items, '值符（上司大局）', zhiFuCell, r);
     var dayStem = r.pillars.day[0] === '甲' ? r.zhiFu.dunYi : r.pillars.day[0];
     var dayCell = palaceOfStem(r, dayStem);
-    checkPalace(items, '日干' + r.pillars.day[0] + '（求測者）', dayCell, r);
     var hourStem = r.pillars.hourStem === '甲' ? r.zhiFu.dunYi : r.pillars.hourStem;
     var hourCell = palaceOfStem(r, hourStem);
-    if (dayCell && kai) {
-      var rel = relation(dayCell.element, kai.element);
-      items.push({ label: '日干宮與開門宮關係', score: rel.score, reason: dayCell.element + '對' + kai.element + '：' + rel.text, explain: '你與事業嘅五行關係：生我得助力，剋我受壓，我剋可掌握，我生要付出' });
+    var mainCell, mainName;
+    if (category === '財運生意') {
+      mainCell = palaceOfGate(r, '生門'); mainName = '生門（財源用神）';
+      checkPalace(items, mainName, mainCell, r);
+      checkPalace(items, '戊（資本）', palaceOfStem(r, '戊'), r);
+    } else if (category === '感情婚姻') {
+      mainCell = palaceOfGod(r, '六合'); mainName = '六合（感情用神）';
+      checkPalace(items, mainName, mainCell, r);
+      var yi = palaceOfStem(r, '乙'), geng = palaceOfStem(r, '庚');
+      checkPalace(items, '乙（女方）', yi, r);
+      checkPalace(items, '庚（男方）', geng, r);
+      if (yi && geng) { var rl = relation(yi.element, geng.element);
+        items.push({ label: '乙宮與庚宮關係', score: rl.score, reason: yi.element + '對' + geng.element + '：' + rl.text, explain: '男女雙方五行關係：生我得助力，剋我受壓，我剋可掌握，我生要付出' }); }
+    } else if (category === '健康疾病') {
+      mainCell = palaceOfStar(r, '天芮'); mainName = '天芮（病星）';
+      checkPalace(items, mainName + '病勢', mainCell, r, -1);
+      checkPalace(items, '死門病勢', palaceOfGate(r, '死門'), r, -1);
+      items.push({ label: '健康計分說明', score: 0, reason: '病勢越強分越低', explain: '天芮同死門代表疾病，佢哋旺相、得吉門吉神即病勢強，所以反向計分' });
+    } else {
+      category = '事業工作';
+      mainCell = palaceOfGate(r, '開門'); mainName = '開門（事業用神）';
+      checkPalace(items, mainName, mainCell, r);
+      checkPalace(items, '值符（上司大局）', r.palaces[r.zhiFu.palace], r);
     }
-    if (dayCell && hourCell) {
-      var rel2 = relation(dayCell.element, hourCell.element);
-      items.push({ label: '日干宮與時干宮關係', score: rel2.score, reason: dayCell.element + '對' + hourCell.element + '：' + rel2.text, explain: '你與事情本身嘅五行關係' });
-    }
+    checkPalace(items, '日干' + r.pillars.day[0] + '（求測者）', dayCell, r);
+    if (dayCell && mainCell) { var rel = relation(dayCell.element, mainCell.element);
+      items.push({ label: '日干宮與' + mainName + '宮關係', score: rel.score, reason: dayCell.element + '對' + mainCell.element + '：' + rel.text, explain: '你與事情用神嘅五行關係：生我得助力，剋我受壓，我剋可掌握，我生要付出' }); }
+    if (dayCell && hourCell) { var rel2 = relation(dayCell.element, hourCell.element);
+      items.push({ label: '日干宮與時干宮關係', score: rel2.score, reason: dayCell.element + '對' + hourCell.element + '：' + rel2.text, explain: '你與事情本身嘅五行關係' }); }
     var total = items.reduce(function (s, i) { return s + i.score; }, 0);
     var verdict = total >= 8 ? '偏吉：條件較好，可積極推進'
       : total >= 3 ? '中平偏吉：有機會，留意扣分項'
@@ -524,11 +543,13 @@
     var summary = '整體睇，' + verdict + '。'
       + (positives.length ? '有利因素主要係' + positives.map(function (i) { return i.label + '（' + i.reason + '）'; }).join('、') + '。' : '')
       + (negatives.length ? '要留意' + negatives.map(function (i) { return i.label + '（' + i.reason + '）'; }).join('、') + '。' : '冇明顯不利因素。');
-    return { category: '事業工作', items: items, total: total, verdict: verdict, summary: summary };
+    return { category: category, items: items, total: total, verdict: verdict, summary: summary };
   }
+  function analyzeCareer(r) { return analyze(r, '事業工作'); }
 
   var api = {
     analyzeCareer: analyzeCareer,
+    analyze: analyze,
     paiPan: paiPan,
     solarTermUtcMs: function (year, termName) {
       var t = TERMS.filter(function (x) { return x.name === termName; })[0];
