@@ -1,5 +1,5 @@
 /*
- * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.21
+ * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.22
  *
  * 設定跟 Papa 現有 app「奇門」實用廣告版 v7.88 截圖：
  *   時家奇門、轉盤、拆補、神煞系統確定、暗干取八門對應地盤、繁體中文。
@@ -547,6 +547,28 @@ function palaceOfGod(r, god) { return Object.values(r.palaces).filter(function (
   }
   function analyzeCareer(r) { return analyze(r, '事業工作'); }
 
+
+  var GEJU = {
+    '戊丙': ['青龍返首', 2, '大吉，謀事可成'], '丙戊': ['飛鳥跌穴', 2, '大吉，事半功倍'],
+    '乙辛': ['青龍逃走', -2, '破財、人走'], '辛乙': ['白虎猖狂', -2, '凶，遠行多殃'],
+    '庚丙': ['太白入熒', -2, '客來犯主，防外來競爭'], '丙庚': ['熒入太白', -1, '破耗，賊退'],
+    '庚戊': ['天乙伏宮', -2, '大凶，百事不宜謀'], '戊庚': ['值符飛宮', -2, '吉事不吉，凶事更凶'],
+    '庚癸': ['大格', -2, '凶，遠行不利'], '庚壬': ['小格', -1, '移蕩不利'],
+    '庚己': ['刑格', -2, '刑傷糾紛'], '己庚': ['刑格', -2, '刑傷糾紛'],
+    '丁壬': ['五神互合', 1, '貴人恩詔，測婚多合'], '壬壬': ['蛇入地羅', -1, '外人纏繞，內事索索'],
+    '乙庚': ['奇儀相合', 1, '乙庚合，得吉門有合象'], '庚乙': ['奇儀相合', 1, '乙庚合，得吉門有合象'],
+    '丙辛': ['奇儀相合', 1, '丙辛合，得吉門有合象'], '辛丙': ['奇儀相合', 1, '丙辛合，得吉門有合象'],
+    '壬丁': ['奇儀相合', 1, '丁壬合，得吉門有合象']
+  };
+  function gejuOf(r) {
+    var out = [];
+    Object.values(r.palaces).forEach(function (c) {
+      if (!c.tianPanGan || !c.diPanGan) return;
+      var g = GEJU[c.tianPanGan + c.diPanGan];
+      if (g) out.push({ palace: c.name, name: g[0], score: g[1], explain: g[2], combo: c.tianPanGan + '加' + c.diPanGan });
+    });
+    return out;
+  }
   function palaceOfPick(r, pick) {
     var kind = pick.split(':')[0], name = pick.split(':')[1];
     if (kind === '門') return palaceOfGate(r, name);
@@ -581,6 +603,7 @@ function palaceOfGod(r, god) { return Object.values(r.palaces).filter(function (
     analyzeCareer: analyzeCareer,
     analyze: analyze,
     analyzeCustom: analyzeCustom,
+    gejuOf: gejuOf,
     paiPan: paiPan,
     solarTermUtcMs: function (year, termName) {
       var t = TERMS.filter(function (x) { return x.name === termName; })[0];

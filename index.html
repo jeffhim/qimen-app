@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲排盤 v0.21</title>
+<title>奇門遁甲排盤 v0.22</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>奇門遁甲排盤 <span class="version">v0.21</span></h1>
+  <h1>奇門遁甲排盤 <span class="version">v0.22</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局・無廣告原型</div>
 
   <div class="card">
@@ -285,7 +285,10 @@
     var order = [4, 9, 2, 3, 5, 7, 8, 1, 6]; // 南上北下
     var a = currentCat === '自訂用神' ? Qimen.analyzeCustom(r, customPicks) : Qimen.analyze(r, currentCat);
     lastAnalysis = a;
+    var geju = Qimen.gejuOf(r);
     document.getElementById('analysis').innerHTML =
+      (geju.length ? '<div style="margin-bottom:8px"><b>格局：</b>' + geju.map(function(g){ return g.palace + '「' + g.name + '」(' + g.combo + '，' + (g.score>0?'+':'') + g.score + ') ' + g.explain; }).join('；') + '</div>' : '')
+      + 
       a.items.map(function (i) {
         return '<div>' + (i.score > 0 ? '＋' : i.score < 0 ? '－' : '○') + ' ' + i.label + '：' + i.reason + '（' + (i.score > 0 ? '+' : '') + i.score + '）<div style="color:#777;font-size:12.5px;margin-left:18px">' + (i.explain || '') + '</div></div>';
       }).join('')
