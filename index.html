@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲排盤 v0.18</title>
+<title>奇門遁甲排盤 v0.19</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>奇門遁甲排盤 <span class="version">v0.18</span></h1>
+  <h1>奇門遁甲排盤 <span class="version">v0.19</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局・無廣告原型</div>
 
   <div class="card">
@@ -99,6 +99,32 @@
     <div class="info-line" id="info"></div>
   </div>
 
+
+  <div style="margin:10px 0">
+    <button id="tabPan" style="padding:8px 18px;border-radius:8px;border:1px solid #999">排盤</button>
+    <button id="tabNotes" style="padding:8px 18px;border-radius:8px;border:1px solid #999;margin-left:6px">學習筆記</button>
+  </div>
+  <div id="notesPage" class="card" style="display:none;font-size:14.5px;line-height:1.9">
+    <b>九宮方位五行</b><br>
+    巽四東南木、離九南火、坤二西南土、震三東木、中五中央土、兌七西金、艮八東北土、坎一北水、乾六西北金。南上北下，同地圖相反。<br><br>
+    <b>五行生剋</b><br>
+    相生：木生火、火生土、土生金、金生水、水生木。相剋：木剋土、土剋水、水剋火、火剋金、金剋木。<br><br>
+    <b>十天干</b><br>
+    甲乙木、丙丁火、戊己土、庚辛金、壬癸水；奇數位陽、偶數位陰。三奇乙丙丁，六儀戊己庚辛壬癸，甲遁入六儀。<br><br>
+    <b>十二地支</b><br>
+    四正：子北水、卯東木、午南火、酉西金。拍檔：亥水、寅木、巳火、申金。淨低辰戌丑未全部土。空亡：一旬剩低兩個地支。<br><br>
+    <b>四盤</b><br>
+    地盤三奇六儀固定唔郁；天盤九星、人盤八門、神盤八神會轉。地盤次序戊己庚辛壬癸丁丙乙，陽遁順排、陰遁逆排。<br><br>
+    <b>八門（人盤）</b><br>
+    吉：休門休養貴人、生門生機財源、開門開創事業。中平：景門文書名聲、杜門阻塞技術。凶：傷門競爭損傷、死門停滯結束、驚門口舌驚恐。本位唔等於落宮，門會轉；門俾宮剋叫門迫。<br><br>
+    <b>九星（天盤）</b><br>
+    吉：天心貴人醫療謀略、天任擔當田產穩重、天輔文化貴人輔助。中平：天沖行動衝勁變動、天禽中正包容、天英名聲文書火氣。凶：天柱口舌破壞阻隔、天芮疾病問題拖延、天蓬風險盜賊水險。<br><br>
+    <b>八神（神盤）</b><br>
+    吉：值符貴人上司大局、九天高遠進取聲勢、六合合作和合中介、太陰暗中貴人謀劃。中平：九地穩守低調遲緩。凶：騰蛇虛驚纏繞變幻、勾陳牽連田土遲滯、白虎威權競爭傷災、朱雀口舌文書是非、玄武暗昧欺騙失物。陽遁用勾陳朱雀，陰遁用白虎玄武。<br><br>
+    <b>排盤慣例（已同原 app 核對）</b><br>
+    時家轉盤拆補；晚子23:00起用下一日；交節時刻截斷至整點換節氣；值符值使落中五寄坤二；暗干取八門對應地盤。
+  </div>
+  <div id="panPage">
   <div class="grid" id="grid"></div>
   <div class="legend">
     每宮：左上灰字＝暗干（八門對應地盤）、中上＝八神、右上＝標記（黃圈「馬」驛馬、黃圈「空」時空、灰圈「空」日空）；
@@ -127,6 +153,7 @@
     3. 刑標記暫只標寄干擊刑：四局截圖中唯一「刑」字在寄干，天盤六儀擊刑未見標記，
     同傳統標法可能唔同，待更多截圖確認先補。<br>
     節氣時刻以天文算法計太陽視黃經，誤差約一分鐘內；分析：事業／財運／感情／健康，透明計分，權重可調。
+  </div>
   </div>
 </div>
 
@@ -190,6 +217,18 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'qimen-cases.json'; a.click();
   };
   drawCases();
+
+  function showTab(notes){
+    document.getElementById('notesPage').style.display = notes ? 'block' : 'none';
+    document.getElementById('panPage').style.display = notes ? 'none' : 'block';
+    document.getElementById('tabPan').style.background = notes ? '#fff' : '#0a1633';
+    document.getElementById('tabPan').style.color = notes ? '#111' : '#fff';
+    document.getElementById('tabNotes').style.background = notes ? '#0a1633' : '#fff';
+    document.getElementById('tabNotes').style.color = notes ? '#fff' : '#111';
+  }
+  document.getElementById('tabPan').onclick = function(){ showTab(false); };
+  document.getElementById('tabNotes').onclick = function(){ showTab(true); };
+  showTab(false);
   var shiyouInput = document.getElementById('shiyou');
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
