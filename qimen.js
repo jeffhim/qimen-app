@@ -1,5 +1,5 @@
 /*
- * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.22
+ * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.23
  *
  * 設定跟 Papa 現有 app「奇門」實用廣告版 v7.88 截圖：
  *   時家奇門、轉盤、拆補、神煞系統確定、暗干取八門對應地盤、繁體中文。
@@ -566,6 +566,21 @@ function palaceOfGod(r, god) { return Object.values(r.palaces).filter(function (
       if (!c.tianPanGan || !c.diPanGan) return;
       var g = GEJU[c.tianPanGan + c.diPanGan];
       if (g) out.push({ palace: c.name, name: g[0], score: g[1], explain: g[2], combo: c.tianPanGan + '加' + c.diPanGan });
+    });
+
+    Object.values(r.palaces).forEach(function (c) {
+      if (['乙','丙','丁'].indexOf(c.tianPanGan) >= 0 && c.isZhiShiGate)
+        out.push({ palace: c.name, name: '三奇得使', score: 2, explain: '天盤' + c.tianPanGan + '奇臨值使門，百事皆宜', combo: c.tianPanGan + '臨值使' });
+      if ((c.tianPanGan === '乙' && c.palace === 3) || (c.tianPanGan === '丙' && c.palace === 4) || (c.tianPanGan === '丁' && c.palace === 9))
+        out.push({ palace: c.name, name: '奇遊祿位', score: 1, explain: c.tianPanGan + '奇到祿位，宜上官求財', combo: c.tianPanGan + '到' + c.name });
+      if ((c.tianPanGan === '乙' && c.palace === 3) || (c.tianPanGan === '丙' && c.palace === 9) || (c.tianPanGan === '丁' && c.palace === 7))
+        out.push({ palace: c.name, name: '三奇升殿', score: 1, explain: c.tianPanGan + '奇升殿，百事吉利', combo: c.tianPanGan + '到' + c.name });
+      if (c.tianPanGan === '丙' && (c.gate === '生門' || c.gate === '開門') && c.diPanGan === '丁')
+        out.push({ palace: c.name, name: '天遁', score: 2, explain: '丙奇生開門合地丁，百事皆宜', combo: '丙加丁臨' + c.gate });
+      if (c.tianPanGan === '乙' && c.gate === '開門' && c.diPanGan === '己')
+        out.push({ palace: c.name, name: '地遁', score: 2, explain: '乙奇開門合地己，宜守藏置業', combo: '乙加己臨開門' });
+      if (c.tianPanGan === '丁' && c.gate === '休門' && c.god === '太陰')
+        out.push({ palace: c.name, name: '人遁', score: 2, explain: '丁奇休門合太陰，宜求人辦事', combo: '丁臨休門太陰' });
     });
     return out;
   }
