@@ -1,5 +1,5 @@
 /*
- * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.24
+ * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.25
  *
  * 設定跟 Papa 現有 app「奇門」實用廣告版 v7.88 截圖：
  *   時家奇門、轉盤、拆補、神煞系統確定、暗干取八門對應地盤、繁體中文。
@@ -426,6 +426,16 @@
       zhiShi: { gate: zhiShiGate, palace: zhiShiPalace, palaceRaw: zhiShiPalaceRaw },
       tianYi: PALACES[zhiFuPalaceRaw].star, // 天乙：值符落宮原星（落中五取天禽，golden #2 核對）
       dayKong: dayKong, hourKong: hourKong,
+      yingqi: (function () {
+        var maBranch = { '申':'寅','子':'寅','辰':'寅','寅':'申','午':'申','戌':'申','巳':'亥','酉':'亥','丑':'亥','亥':'巳','卯':'巳','未':'巳' }[pillars.hourBranch];
+        function nextDate(branch) {
+          var cur = pillars.dayIdx % 12, tgt = BRANCHES.indexOf(branch);
+          var off = (tgt - cur + 12) % 12; if (off === 0) off = 12;
+          var d = new Date(Date.UTC(input.year, input.month - 1, input.day + off));
+          return branch + '日 ' + d.getUTCFullYear() + '-' + String(d.getUTCMonth()+1).padStart(2,'0') + '-' + String(d.getUTCDate()).padStart(2,'0');
+        }
+        return '空亡填實：' + dayKong.map(nextDate).join('、') + '　馬星動：' + nextDate(maBranch);
+      })(),
       maPalace: maPalace,
       wangShuai: wangShuai,
       season: ({ '寅':'春（木旺）','卯':'春（木旺）','巳':'夏（火旺）','午':'夏（火旺）','申':'秋（金旺）','酉':'秋（金旺）','亥':'冬（水旺）','子':'冬（水旺）','辰':'四季交接（土旺）','未':'四季交接（土旺）','戌':'四季交接（土旺）','丑':'四季交接（土旺）' })[pillars.monthBranch],
