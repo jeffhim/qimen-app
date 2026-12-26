@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲排盤 v0.15</title>
+<title>奇門遁甲排盤 v0.16</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>奇門遁甲排盤 <span class="version">v0.15</span></h1>
+  <h1>奇門遁甲排盤 <span class="version">v0.16</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局・無廣告原型</div>
 
   <div class="card">
@@ -112,6 +112,13 @@
     <div style="font-weight:700;margin-bottom:8px">分析</div>
     <div id="catBtns" style="margin-bottom:8px"></div><div id="customPick" style="margin-bottom:8px;display:none"></div>
     <div id="analysis" style="font-size:14px;line-height:1.8"></div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div style="font-weight:700;margin-bottom:8px">案例儲存（存喺呢部機）</div>
+    <button id="saveCase" style="padding:8px 14px;border-radius:8px">儲存呢個盤做案例</button>
+    <button id="exportCases" style="padding:8px 14px;border-radius:8px;margin-left:6px">匯出全部</button>
+    <div id="caseList" style="font-size:14px;line-height:1.7;margin-top:10px"></div>
   </div>
   <div class="card footer" style="margin-top:12px">
     <b>待 Papa 同現有 app 核對嘅慣例：</b><br>
@@ -149,6 +156,40 @@
     var del=document.getElementById('delPick'); if(del) del.onclick=function(){ customPicks.pop(); drawCustomPick(); render(); };
   }
   drawCustomPick();
+
+  var lastAnalysis = null, lastInput = null;
+  function loadCases(){ try { return JSON.parse(localStorage.getItem('qimenCases') || '[]'); } catch(e){ return []; } }
+  function storeCases(c){ localStorage.setItem('qimenCases', JSON.stringify(c)); }
+  function drawCases(){
+    var cases = loadCases();
+    var box = document.getElementById('caseList');
+    if (!cases.length) { box.innerHTML = '<span style="color:#777">未有案例。起好盤撳上面儲存。</span>'; return; }
+    box.innerHTML = cases.map(function(c, i){
+      return '<div style="border-top:1px solid #ddd;padding:8px 0"><b>' + c.dt + '</b> ' + (c.shiyou || '') + '<br>'
+        + c.category + '：總分 ' + c.total + '，' + c.verdict + '<br>'
+        + '<span style="color:#555">應驗記錄：</span>' + (c.outcome || '未填')
+        + '<br><button data-act="load" data-i="'+i+'" style="padding:4px 10px;margin-right:6px">載入</button>'
+        + '<button data-act="outcome" data-i="'+i+'" style="padding:4px 10px;margin-right:6px">填應驗</button>'
+        + '<button data-act="del" data-i="'+i+'" style="padding:4px 10px">刪除</button></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function(b){ b.onclick = function(){
+      var i = +b.getAttribute('data-i'), cases2 = loadCases(), c = cases2[i];
+      if (b.getAttribute('data-act') === 'load') { dtInput.value = c.dt; shiyouInput.value = c.shiyou || ''; currentCat = c.category; if (c.picks) customPicks = c.picks; drawCatBtns(); drawCustomPick(); render(); window.scrollTo(0,0); }
+      else if (b.getAttribute('data-act') === 'outcome') { var t = prompt('應驗記錄（實際結果點）', c.outcome || ''); if (t !== null) { c.outcome = t; storeCases(cases2); drawCases(); } }
+      else if (confirm('刪除呢個案例？')) { cases2.splice(i,1); storeCases(cases2); drawCases(); }
+    }; });
+  }
+  document.getElementById('saveCase').onclick = function(){
+    if (!lastAnalysis) return;
+    var cases = loadCases();
+    cases.unshift({ dt: dtInput.value, shiyou: shiyouInput.value.trim(), category: currentCat, picks: currentCat === '自訂用神' ? customPicks.slice() : null, total: lastAnalysis.total, verdict: lastAnalysis.verdict, outcome: '', savedAt: new Date().toISOString() });
+    storeCases(cases); drawCases(); alert('儲存咗');
+  };
+  document.getElementById('exportCases').onclick = function(){
+    var blob = new Blob([JSON.stringify(loadCases(), null, 2)], {type:'application/json'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'qimen-cases.json'; a.click();
+  };
+  drawCases();
   var shiyouInput = document.getElementById('shiyou');
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -200,6 +241,7 @@
 
     var order = [4, 9, 2, 3, 5, 7, 8, 1, 6]; // 南上北下
     var a = currentCat === '自訂用神' ? Qimen.analyzeCustom(r, customPicks) : Qimen.analyze(r, currentCat);
+    lastAnalysis = a;
     document.getElementById('analysis').innerHTML =
       a.items.map(function (i) {
         return '<div>' + (i.score > 0 ? '＋' : i.score < 0 ? '－' : '○') + ' ' + i.label + '：' + i.reason + '（' + (i.score > 0 ? '+' : '') + i.score + '）<div style="color:#777;font-size:12.5px;margin-left:18px">' + (i.explain || '') + '</div></div>';
