@@ -1,5 +1,5 @@
 /*
- * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.14
+ * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.15
  *
  * 設定跟 Papa 現有 app「奇門」實用廣告版 v7.88 截圖：
  *   時家奇門、轉盤、拆補、神煞系統確定、暗干取八門對應地盤、繁體中文。
@@ -547,9 +547,40 @@ function palaceOfGod(r, god) { return Object.values(r.palaces).filter(function (
   }
   function analyzeCareer(r) { return analyze(r, '事業工作'); }
 
+  function palaceOfPick(r, pick) {
+    var kind = pick.split(':')[0], name = pick.split(':')[1];
+    if (kind === '門') return palaceOfGate(r, name);
+    if (kind === '星') return palaceOfStar(r, name);
+    if (kind === '神') return palaceOfGod(r, name);
+    return palaceOfStem(r, name);
+  }
+  function analyzeCustom(r, picks) {
+    var items = [];
+    var dayStem = r.pillars.day[0] === '甲' ? r.zhiFu.dunYi : r.pillars.day[0];
+    var dayCell = palaceOfStem(r, dayStem);
+    var mainCell = null, mainName = '';
+    picks.forEach(function (pick, idx) {
+      var cell = palaceOfPick(r, pick);
+      var name = pick.split(':')[1];
+      checkPalace(items, name + '（自訂用神）', cell, r);
+      if (idx === 0) { mainCell = cell; mainName = name; }
+    });
+    checkPalace(items, '日干' + r.pillars.day[0] + '（求測者）', dayCell, r);
+    if (dayCell && mainCell) { var rel = relation(dayCell.element, mainCell.element);
+      items.push({ label: '日干宮與' + mainName + '宮關係', score: rel.score, reason: dayCell.element + '對' + mainCell.element + '：' + rel.text, explain: '你與自訂用神嘅五行關係：生我得助力，剋我受壓，我剋可掌握，我生要付出' }); }
+    var total = items.reduce(function (s, i) { return s + i.score; }, 0);
+    var verdict = total >= 8 ? '偏吉：條件較好，可積極推進' : total >= 3 ? '中平偏吉：有機會，留意扣分項' : total >= -2 ? '中平：好壞參半，宜謹慎' : total >= -7 ? '中平偏凶：阻力較大，宜守不宜攻' : '偏凶：條件不利，宜暫緩';
+    var positives = items.filter(function (i) { return i.score > 0; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 3);
+    var negatives = items.filter(function (i) { return i.score < 0; }).sort(function (a, b) { return a.score - b.score; }).slice(0, 3);
+    var summary = '整體睇，' + verdict + '。' + (positives.length ? '有利因素主要係' + positives.map(function (i) { return i.label + '（' + i.reason + '）'; }).join('、') + '。' : '') + (negatives.length ? '要留意' + negatives.map(function (i) { return i.label + '（' + i.reason + '）'; }).join('、') + '。' : '冇明顯不利因素。');
+    return { category: '自訂用神', items: items, total: total, verdict: verdict, summary: summary };
+  }
+
+
   var api = {
     analyzeCareer: analyzeCareer,
     analyze: analyze,
+    analyzeCustom: analyzeCustom,
     paiPan: paiPan,
     solarTermUtcMs: function (year, termName) {
       var t = TERMS.filter(function (x) { return x.name === termName; })[0];

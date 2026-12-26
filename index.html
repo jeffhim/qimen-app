@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲排盤 v0.14</title>
+<title>奇門遁甲排盤 v0.15</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>奇門遁甲排盤 <span class="version">v0.14</span></h1>
+  <h1>奇門遁甲排盤 <span class="version">v0.15</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局・無廣告原型</div>
 
   <div class="card">
@@ -110,7 +110,7 @@
 
   <div class="card" style="margin-top:12px">
     <div style="font-weight:700;margin-bottom:8px">分析</div>
-    <div id="catBtns" style="margin-bottom:8px"></div>
+    <div id="catBtns" style="margin-bottom:8px"></div><div id="customPick" style="margin-bottom:8px;display:none"></div>
     <div id="analysis" style="font-size:14px;line-height:1.8"></div>
   </div>
   <div class="card footer" style="margin-top:12px">
@@ -129,11 +129,26 @@
   'use strict';
   var dtInput = document.getElementById('dt');
   var currentCat = '事業工作';
-  var cats = ['事業工作','財運生意','感情婚姻','健康疾病'];
+  var cats = ['事業工作','財運生意','感情婚姻','健康疾病','自訂用神'];
   function drawCatBtns(){ document.getElementById('catBtns').innerHTML = cats.map(function(c){
     return '<button data-cat="'+c+'" style="margin-right:6px;padding:6px 10px;border-radius:8px;border:1px solid #999;background:'+(c===currentCat?'#0a1633':'#fff')+';color:'+(c===currentCat?'#fff':'#111')+'">'+c+'</button>'; }).join('');
-    Array.prototype.forEach.call(document.querySelectorAll('#catBtns button'), function(b){ b.onclick=function(){ currentCat=b.getAttribute('data-cat'); drawCatBtns(); render(); }; }); }
+    Array.prototype.forEach.call(document.querySelectorAll('#catBtns button'), function(b){ b.onclick=function(){ currentCat=b.getAttribute('data-cat'); drawCatBtns(); drawCustomPick(); render(); }; }); }
   drawCatBtns();
+
+  var pickOptions = ['門:開門','門:休門','門:生門','門:傷門','門:杜門','門:景門','門:死門','門:驚門','星:天心','星:天任','星:天輔','星:天沖','星:天禽','星:天英','星:天柱','星:天芮','星:天蓬','神:值符','神:騰蛇','神:太陰','神:六合','神:勾陳','神:白虎','神:朱雀','神:玄武','神:九地','神:九天','干:乙','干:丙','干:丁','干:戊','干:己','干:庚','干:辛','干:壬','干:癸'];
+  var customPicks = ['門:開門'];
+  function drawCustomPick(){
+    var box = document.getElementById('customPick');
+    box.style.display = currentCat === '自訂用神' ? 'block' : 'none';
+    if (currentCat !== '自訂用神') return;
+    box.innerHTML = customPicks.map(function(p,i){
+      return '<select data-i="'+i+'" style="margin:0 6px 6px 0;padding:6px">' + pickOptions.map(function(o){ return '<option value="'+o+'"'+(o===p?' selected':'')+'>'+o.replace(':',' ')+'</option>'; }).join('') + '</select>';
+    }).join('') + '<button id="addPick" style="padding:6px 10px">＋加用神</button>' + (customPicks.length>1?' <button id="delPick" style="padding:6px 10px">－減</button>':'');
+    Array.prototype.forEach.call(box.querySelectorAll('select'), function(s){ s.onchange=function(){ customPicks[+s.getAttribute('data-i')]=s.value; render(); }; });
+    document.getElementById('addPick').onclick=function(){ if(customPicks.length<4){ customPicks.push('神:值符'); drawCustomPick(); render(); } };
+    var del=document.getElementById('delPick'); if(del) del.onclick=function(){ customPicks.pop(); drawCustomPick(); render(); };
+  }
+  drawCustomPick();
   var shiyouInput = document.getElementById('shiyou');
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -184,7 +199,7 @@
       + wang;
 
     var order = [4, 9, 2, 3, 5, 7, 8, 1, 6]; // 南上北下
-    var a = Qimen.analyze(r, currentCat);
+    var a = currentCat === '自訂用神' ? Qimen.analyzeCustom(r, customPicks) : Qimen.analyze(r, currentCat);
     document.getElementById('analysis').innerHTML =
       a.items.map(function (i) {
         return '<div>' + (i.score > 0 ? '＋' : i.score < 0 ? '－' : '○') + ' ' + i.label + '：' + i.reason + '（' + (i.score > 0 ? '+' : '') + i.score + '）<div style="color:#777;font-size:12.5px;margin-left:18px">' + (i.explain || '') + '</div></div>';
