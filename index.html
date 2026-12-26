@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲排盤 v0.23</title>
+<title>奇門遁甲排盤 v0.24</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>奇門遁甲排盤 <span class="version">v0.23</span></h1>
+  <h1>奇門遁甲排盤 <span class="version">v0.24</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局・無廣告原型</div>
 
   <div class="card">
@@ -280,7 +280,7 @@
       + (r.conventions.zhiShiJiGong ? '（中五寄坤二，待核對）' : '') + '　天乙：' + r.tianYi + '<br>'
       + '日空：' + r.dayKong.join('') + '　時空：' + r.hourKong.join('')
       + (r.conventions.lateZiApplied ? '　（晚子時，已用翌日日柱，待核對）' : '') + '<br>'
-      + wang;
+      + '季節：' + r.season + '　' + wang;
 
     var order = [4, 9, 2, 3, 5, 7, 8, 1, 6]; // 南上北下
     var a = currentCat === '自訂用神' ? Qimen.analyzeCustom(r, customPicks) : Qimen.analyze(r, currentCat);

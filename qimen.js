@@ -1,5 +1,5 @@
 /*
- * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.23
+ * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.24
  *
  * 設定跟 Papa 現有 app「奇門」實用廣告版 v7.88 截圖：
  *   時家奇門、轉盤、拆補、神煞系統確定、暗干取八門對應地盤、繁體中文。
@@ -428,6 +428,7 @@
       dayKong: dayKong, hourKong: hourKong,
       maPalace: maPalace,
       wangShuai: wangShuai,
+      season: ({ '寅':'春（木旺）','卯':'春（木旺）','巳':'夏（火旺）','午':'夏（火旺）','申':'秋（金旺）','酉':'秋（金旺）','亥':'冬（水旺）','子':'冬（水旺）','辰':'四季交接（土旺）','未':'四季交接（土旺）','戌':'四季交接（土旺）','丑':'四季交接（土旺）' })[pillars.monthBranch],
       palaces: palaces,
       conventions: {
         lateZiApplied: pillars.lateZi,
