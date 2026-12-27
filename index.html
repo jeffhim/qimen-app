@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲排盤 v0.28</title>
+<title>奇門遁甲排盤 v0.29</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div class="wrap" style="padding-bottom:80px">
-  <h1>奇門遁甲排盤 <span class="version">v0.28</span></h1>
+  <h1>奇門遁甲排盤 <span class="version">v0.29</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局・無廣告原型</div>
 
   <div class="card">
@@ -251,11 +251,21 @@
     .then(function(r){return r.json();}).then(function(d){
       if(!d.access_token) throw new Error('login');
       cloudToken=d.access_token; cloudUid=d.user.id;
-      localStorage.setItem('qimenCloudToken',cloudToken); localStorage.setItem('qimenCloudUid',cloudUid);
+      localStorage.setItem('qimenCloudToken',cloudToken); localStorage.setItem('qimenCloudUid',cloudUid); if(d.refresh_token) localStorage.setItem('qimenCloudRefresh',d.refresh_token);
       cloudStatus('登入成功，同步緊…'); cloudSync();
     }).catch(function(){ cloudStatus('登入失敗，檢查電郵密碼'); });
   };
-  if(cloudToken){ cloudStatus('已登入雲端'); cloudSync(); }
+  var cloudRefresh=localStorage.getItem('qimenCloudRefresh')||'';
+  if(cloudRefresh){
+    fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:cloudRefresh})})
+    .then(function(r){return r.json();}).then(function(d){
+      if(d.access_token){ cloudToken=d.access_token; cloudUid=d.user.id;
+        localStorage.setItem('qimenCloudToken',cloudToken); localStorage.setItem('qimenCloudUid',cloudUid);
+        if(d.refresh_token) localStorage.setItem('qimenCloudRefresh',d.refresh_token);
+        cloudStatus('已自動登入雲端'); cloudSync();
+      } else if(cloudToken){ cloudStatus('已登入雲端'); cloudSync(); }
+    }).catch(function(){ if(cloudToken) cloudSync(); });
+  } else if(cloudToken){ cloudStatus('已登入雲端'); cloudSync(); }
 
   function showTab(notes){
     document.getElementById('notesPage').style.display = notes ? 'block' : 'none';
