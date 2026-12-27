@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲排盤 v0.29</title>
+<title>奇門遁甲排盤 v0.30</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div class="wrap" style="padding-bottom:80px">
-  <h1>奇門遁甲排盤 <span class="version">v0.29</span></h1>
+  <h1>奇門遁甲排盤 <span class="version">v0.30</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局・無廣告原型</div>
 
   <div class="card">
@@ -164,6 +164,10 @@
   </div>
 </div>
 
+<div id="bottomBar" style="position:fixed;left:0;right:0;bottom:0;background:#0a1633;display:flex;z-index:99;padding-bottom:env(safe-area-inset-bottom)">
+  <button id="tabPan" style="flex:1;padding:14px;border:none;background:transparent;color:#fff;font-size:16px">排盤</button>
+  <button id="tabNotes" style="flex:1;padding:14px;border:none;background:transparent;color:#fff;font-size:16px">學習筆記</button>
+</div>
 <script src="qimen.js"></script>
 <script>
 (function () {
@@ -408,9 +412,5 @@
 })();
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
-<div id="bottomBar" style="position:fixed;left:0;right:0;bottom:0;background:#0a1633;display:flex;z-index:99;padding-bottom:env(safe-area-inset-bottom)">
-  <button id="tabPan" style="flex:1;padding:14px;border:none;background:transparent;color:#fff;font-size:16px">排盤</button>
-  <button id="tabNotes" style="flex:1;padding:14px;border:none;background:transparent;color:#fff;font-size:16px">學習筆記</button>
-</div>
 </body>
 </html>
