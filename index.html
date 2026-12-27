@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲專屬工具 v0.36</title>
+<title>奇門遁甲專屬工具 v0.37</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div class="wrap" style="padding-bottom:80px">
-  <h1>奇門遁甲專屬工具 <span class="version">v0.36</span></h1>
+  <h1>奇門遁甲專屬工具 <span class="version">v0.37</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局</div>
 
   <div class="card" id="inputCard">
@@ -380,7 +380,7 @@
         : '<span class="gate"></span>';
       return '<div class="cell' + (p === 5 ? ' centre' : '') + '">'
         + '<div class="row"><span class="left angan">' + c.anGan + '</span>'
-        + '<span class="god">' + (c.god || '') + '</span>'
+        + '<span class="god ' + elClass({'值符':'土','騰蛇':'火','太陰':'金','六合':'木','勾陳':'土','朱雀':'火','九地':'土','九天':'金','白虎':'金','玄武':'水'}[c.god] || '') + '">' + (c.god || '') + '</span>'
         + '<span class="right">' + badges + '</span></div>'
         + '<div class="row"><span class="left">'
         + (c.jiGan ? (c.isMuJi ? '<span class="mu-mark">墓</span>' : '') + (c.isXingJi ? '<span class="xing-mark">刑</span>' : '') + stemSpan(c.jiGan, 'jigan', c.isHourStemJi) : '')
@@ -391,7 +391,7 @@
         + '<span class="right"></span></div>'
         + '<div class="row"><span class="left"><span class="anshen">' + c.anShen + '</span>'
         + '<span class="palace-name">' + c.short + '・' + c.direction + '</span></span>'
-        + '<span class="num">' + c.num + '</span>'
+        + '<span class="num ' + elClass(c.element) + '">' + c.num + '</span>'
         + '<span class="right">' + stemSpan(c.diPanGan, 'di', c.isHourStemDi) + '</span></div>'
         + '</div>';
     }).join('');
