@@ -1,5 +1,5 @@
 /*
- * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.25
+ * 奇門遁甲排盤核心（時家奇門・轉盤・拆補取局）v0.26
  *
  * 設定跟 Papa 現有 app「奇門」實用廣告版 v7.88 截圖：
  *   時家奇門、轉盤、拆補、神煞系統確定、暗干取八門對應地盤、繁體中文。
@@ -492,7 +492,7 @@
     items.push({ label: label + '落' + cell.name + '（' + cell.element + '）旺衰', score: sign * (WANG_SCORE[wang]), reason: cell.element + wang, explain: EXPLAIN.wang[wang] });
     if (cell.gate) items.push({ label: label + '宮門', score: sign * (GATE_LUCK[cell.gate]), reason: cell.gate, explain: EXPLAIN.gate[cell.gate] });
     if (cell.star) items.push({ label: label + '宮星', score: sign * (STAR_LUCK[cell.star]), reason: cell.star, explain: EXPLAIN.star[cell.star] });
-    if (cell.god) items.push({ label: label + '宮神', score: sign * (GOD_LUCK[cell.god]), reason: cell.god, explain: EXPLAIN.god[cell.god] });
+    if (cell.god && label.indexOf(cell.god) === -1) items.push({ label: label + '宮神', score: sign * (GOD_LUCK[cell.god]), reason: cell.god, explain: EXPLAIN.god[cell.god] });
     if (cell.isMenPo) items.push({ label: label + '門迫', score: sign * (-2), reason: cell.gate + '受' + cell.name + '剋', explain: '門受宮剋，事情受環境壓制，推行困難' });
     if (cell.isMu || cell.isMuJi) items.push({ label: label + '入墓', score: sign * (-2), reason: '天盤干入墓', explain: '入墓主力量收藏、停滯，難以發揮' });
     if (cell.isXing) items.push({ label: label + '擊刑', score: sign * (-2), reason: '天盤干擊刑', explain: '擊刑主刑傷、糾紛、內耗' });
