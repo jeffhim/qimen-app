@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲排盤 v0.26</title>
+<title>奇門遁甲排盤 v0.27</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -77,8 +77,8 @@
 <meta name="theme-color" content="#0a1633">
 </head>
 <body>
-<div class="wrap">
-  <h1>奇門遁甲排盤 <span class="version">v0.26</span></h1>
+<div class="wrap" style="padding-bottom:80px">
+  <h1>奇門遁甲排盤 <span class="version">v0.27</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局・無廣告原型</div>
 
   <div class="card">
@@ -94,16 +94,13 @@
   </div>
 
   <div class="card">
-    <div class="shiyou" id="shiyouDisplay"></div>
+    <button id="shotBtn" type="button" style="float:right;padding:6px 12px;border-radius:8px;border:1px solid #999;background:#fff">📷 截圖</button><div class="shiyou" id="shiyouDisplay"></div>
     <div class="pillars" id="pillars"></div>
     <div class="info-line" id="info"></div>
   </div>
 
 
-  <div style="margin:10px 0">
-    <button id="tabPan" style="padding:8px 18px;border-radius:8px;border:1px solid #999">排盤</button>
-    <button id="tabNotes" style="padding:8px 18px;border-radius:8px;border:1px solid #999;margin-left:6px">學習筆記</button>
-  </div>
+
   <div id="notesPage" class="card" style="display:none;font-size:14.5px;line-height:1.9">
     <b>九宮方位五行</b><br>
     巽四東南木、離九南火、坤二西南土、震三東木、中五中央土、兌七西金、艮八東北土、坎一北水、乾六西北金。南上北下，同地圖相反。<br><br>
@@ -253,7 +250,7 @@
     var m = v.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
     if (!m) return;
     var input = { year: +m[1], month: +m[2], day: +m[3], hour: +m[4], minute: +m[5] };
-    var r = Qimen.paiPan(input);
+    var r = Qimen.paiPan(input); window.__lastQimen = r;
 
     var shiyou = shiyouInput.value.trim();
     var sd = document.getElementById('shiyouDisplay');
@@ -328,10 +325,44 @@
 
   document.getElementById('cast').addEventListener('click', render);
   document.getElementById('now').addEventListener('click', function () { setNow(); render(); });
+
+  document.getElementById('shotBtn').onclick = function () {
+    var r = window.__lastQimen; if (!r) return;
+    var cv = document.createElement('canvas'); cv.width = 900; cv.height = 1150;
+    var x = cv.getContext('2d'); x.fillStyle = '#f7f2e7'; x.fillRect(0,0,900,1150);
+    x.fillStyle = '#111'; x.font = 'bold 36px sans-serif';
+    x.fillText(document.getElementById('shiyou').value || '奇門遁甲排盤', 40, 60);
+    x.font = '30px sans-serif';
+    x.fillText(r.pillars.year + ' ' + r.pillars.month + ' ' + r.pillars.day + ' ' + r.pillars.hour + '　' + r.juLabel, 40, 115);
+    x.font = '22px sans-serif';
+    x.fillText('季節：' + r.season, 40, 155);
+    x.fillText(r.yingqi, 40, 190);
+    var order = [4,9,2,3,5,7,8,1,6];
+    order.forEach(function (p, i) {
+      var c = r.palaces[p], cx = 40 + (i % 3) * 280, cy = 220 + Math.floor(i / 3) * 280;
+      x.fillStyle = '#fff'; x.fillRect(cx, cy, 260, 260);
+      x.strokeStyle = '#999'; x.strokeRect(cx, cy, 260, 260);
+      x.fillStyle = '#111'; x.font = 'bold 30px sans-serif';
+      x.fillText((c.god || '') + ' ' + (c.star || ''), cx + 20, cy + 55);
+      x.font = '28px sans-serif';
+      x.fillText((c.tianPanGan || '') + ' ' + (c.gate || ''), cx + 20, cy + 115);
+      x.fillText(c.name + ' ' + c.direction + ' ' + (c.diPanGan || ''), cx + 20, cy + 175);
+      x.font = '22px sans-serif'; x.fillStyle = '#666';
+      x.fillText('暗干' + (c.anGan || ''), cx + 20, cy + 225);
+    });
+    cv.toBlob(function (b) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = 'qimen.png'; a.click();
+    });
+  };
   setNow();
   render();
 })();
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
+<div id="bottomBar" style="position:fixed;left:0;right:0;bottom:0;background:#0a1633;display:flex;z-index:99;padding-bottom:env(safe-area-inset-bottom)">
+  <button id="tabPan" style="flex:1;padding:14px;border:none;background:transparent;color:#fff;font-size:16px">排盤</button>
+  <button id="tabNotes" style="flex:1;padding:14px;border:none;background:transparent;color:#fff;font-size:16px">學習筆記</button>
+</div>
 </body>
 </html>
