@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲專屬工具 v0.34</title>
+<title>奇門遁甲專屬工具 v0.35</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div class="wrap" style="padding-bottom:80px">
-  <h1>奇門遁甲專屬工具 <span class="version">v0.34</span></h1>
+  <h1>奇門遁甲專屬工具 <span class="version">v0.35</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局</div>
 
   <div class="card" id="inputCard">
@@ -145,6 +145,7 @@
   </div>
   <div id="casesPage" style="display:none">  <div class="card" style="margin-top:12px">
     <div style="font-weight:700;margin-bottom:8px">案例</div>
+    <input id="caseSearch" type="text" placeholder="搜尋案例：事由、日期、類別…" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #bbb;margin-bottom:10px;font-size:15px">
     <button id="saveCase" style="padding:8px 14px;border-radius:8px">儲存呢個盤做案例</button>
     <button id="exportCases" style="padding:8px 14px;border-radius:8px;margin-left:6px">匯出全部</button>
     <div id="caseList" style="font-size:14px;line-height:1.7;margin-top:10px"></div>
@@ -187,7 +188,7 @@
     box.style.display = currentCat === '自訂用神' ? 'block' : 'none';
     if (currentCat !== '自訂用神') return;
     box.innerHTML = customPicks.map(function(p,i){
-      return '<select data-i="'+i+'" style="margin:0 6px 6px 0;padding:6px">' + pickOptions.map(function(o){ return '<option value="'+o+'"'+(o===p?' selected':'')+'>'+o.replace(':',' ')+'</option>'; }).join('') + '</select>';
+      return '<select data-saved="'+c.savedAt+'" style="margin:0 6px 6px 0;padding:6px">' + pickOptions.map(function(o){ return '<option value="'+o+'"'+(o===p?' selected':'')+'>'+o.replace(':',' ')+'</option>'; }).join('') + '</select>';
     }).join('') + '<button id="addPick" style="padding:6px 10px">＋加用神</button>' + (customPicks.length>1?' <button id="delPick" style="padding:6px 10px">－減</button>':'');
     Array.prototype.forEach.call(box.querySelectorAll('select'), function(s){ s.onchange=function(){ customPicks[+s.getAttribute('data-i')]=s.value; render(); }; });
     document.getElementById('addPick').onclick=function(){ if(customPicks.length<4){ customPicks.push('神:值符'); drawCustomPick(); render(); } };
@@ -199,19 +200,28 @@
   function loadCases(){ try { return JSON.parse(localStorage.getItem('qimenCases') || '[]'); } catch(e){ return []; } }
   function storeCases(c){ localStorage.setItem('qimenCases', JSON.stringify(c)); }
   function drawCases(){
-    var cases = loadCases();
+    var all = loadCases();
+    var q = (document.getElementById('caseSearch').value || '').trim();
+    var cases = q ? all.filter(function(c){ return (c.dt+' '+(c.shiyou||'')+' '+c.category+' '+c.verdict+' '+(c.outcome||'')).indexOf(q) !== -1; }) : all;
     var box = document.getElementById('caseList');
-    if (!cases.length) { box.innerHTML = '<span style="color:#777">未有案例。起好盤撳上面儲存。</span>'; return; }
+    if (!cases.length) { box.innerHTML = '<span style="color:#777">冇符合嘅案例。</span>'; return; }
     box.innerHTML = cases.map(function(c, i){
-      return '<div style="border-top:1px solid #ddd;padding:8px 0"><b>' + c.dt + '</b> ' + (c.shiyou || '') + '<br>'
+      return '<div data-card="'+c.savedAt+'" style="border:1px solid #ddd;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06);cursor:pointer"><b>' + c.dt + '</b> ' + (c.shiyou || '') + '<br>'
         + c.category + '：總分 ' + c.total + '，' + c.verdict + '<br>'
         + '<span style="color:#555">應驗記錄：</span>' + (c.outcome || '未填')
-        + '<br><button data-act="load" data-i="'+i+'" style="padding:4px 10px;margin-right:6px">載入</button>'
-        + '<button data-act="outcome" data-i="'+i+'" style="padding:4px 10px;margin-right:6px">填應驗</button>'
-        + '<button data-act="del" data-i="'+i+'" style="padding:4px 10px">刪除</button></div>';
+        + '<br><button data-act="load" data-saved="'+c.savedAt+'" style="padding:4px 10px;margin-right:6px">載入</button>'
+        + '<button data-act="outcome" data-saved="'+c.savedAt+'" style="padding:4px 10px;margin-right:6px">填應驗</button>'
+        + '<button data-act="del" data-saved="'+c.savedAt+'" style="padding:4px 10px">刪除</button></div>';
     }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-card]'), function(card){ card.onclick = function(e){
+      if (e.target.tagName === 'BUTTON') return;
+      var c = loadCases().find(function(x){ return x.savedAt === card.getAttribute('data-card'); });
+      if (!c) return;
+      dtInput.value = c.dt; shiyouInput.value = c.shiyou || ''; currentCat = c.category; if (c.picks) customPicks = c.picks;
+      drawCatBtns(); drawCustomPick(); window.__castDone = true; render(); showTab('pan'); window.scrollTo(0,0);
+    }; });
     Array.prototype.forEach.call(box.querySelectorAll('button'), function(b){ b.onclick = function(){
-      var i = +b.getAttribute('data-i'), cases2 = loadCases(), c = cases2[i];
+      var savedAt = b.getAttribute('data-saved'), cases2 = loadCases(), i = cases2.findIndex(function(x){return x.savedAt===savedAt;}), c = cases2[i];
       if (b.getAttribute('data-act') === 'load') { dtInput.value = c.dt; shiyouInput.value = c.shiyou || ''; currentCat = c.category; if (c.picks) customPicks = c.picks; drawCatBtns(); drawCustomPick(); window.__castDone=true; render(); showTab('pan'); window.scrollTo(0,0); }
       else if (b.getAttribute('data-act') === 'outcome') { var t = prompt('應驗記錄（實際結果點）', c.outcome || ''); if (t !== null) { c.outcome = t; storeCases(cases2); drawCases(); } }
       else if (confirm('刪除呢個案例？')) { cases2.splice(i,1); storeCases(cases2); drawCases(); }
