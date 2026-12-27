@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲排盤 v0.33</title>
+<title>奇門遁甲專屬工具 v0.34</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -78,10 +78,10 @@
 </head>
 <body>
 <div class="wrap" style="padding-bottom:80px">
-  <h1>奇門遁甲排盤 <span class="version">v0.33</span></h1>
-  <div class="subtitle">時家奇門・轉盤・拆補取局・無廣告原型</div>
+  <h1>奇門遁甲專屬工具 <span class="version">v0.34</span></h1>
+  <div class="subtitle">時家奇門・轉盤・拆補取局</div>
 
-  <div class="card">
+  <div class="card" id="inputCard">
     <label for="dt">日期時間（香港時間）</label>
     <input type="datetime-local" id="dt">
     <label for="shiyou">事由（可選）</label>
@@ -93,6 +93,7 @@
     <div class="note">輸入時間一律當香港牆鐘時間，唔會做時區轉換。</div>
   </div>
 
+  <div id="chartArea" style="display:none">
   <div class="card">
     <button id="shotBtn" type="button" style="float:right;width:40px;height:40px;border-radius:50%;border:none;background:#0a1633;color:#fff;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0;line-height:1">📷</button><div class="shiyou" id="shiyouDisplay"></div>
     <div class="pillars" id="pillars"></div>
@@ -141,32 +142,31 @@
     <div id="analysis" style="font-size:14px;line-height:1.8"></div>
   </div>
 
-  <div class="card" style="margin-top:12px">
-    <div style="font-weight:700;margin-bottom:8px">案例儲存（本機＋雲端）</div>
+  </div>
+  <div id="casesPage" style="display:none">  <div class="card" style="margin-top:12px">
+    <div style="font-weight:700;margin-bottom:8px">案例</div>
+    <button id="saveCase" style="padding:8px 14px;border-radius:8px">儲存呢個盤做案例</button>
+    <button id="exportCases" style="padding:8px 14px;border-radius:8px;margin-left:6px">匯出全部</button>
+    <div id="caseList" style="font-size:14px;line-height:1.7;margin-top:10px"></div>
+  </div>
+  </div>
+  <div id="settingsPage" class="card" style="display:none">
+    <div style="font-weight:700;margin-bottom:8px">設置</div>
+    <div style="font-size:14px;margin-bottom:8px">雲端登入（Our Journey 帳戶）</div>
     <div id="cloudBox" style="margin-bottom:10px;font-size:14px">
       <input id="cloudEmail" type="email" placeholder="Our Journey 登入電郵" style="padding:8px;width:45%">
       <input id="cloudPw" type="password" placeholder="密碼" style="padding:8px;width:30%">
       <button id="cloudLogin" style="padding:8px 12px;border-radius:8px">雲端登入同步</button>
       <span id="cloudStatus" style="color:#777"></span>
     </div>
-    <button id="saveCase" style="padding:8px 14px;border-radius:8px">儲存呢個盤做案例</button>
-    <button id="exportCases" style="padding:8px 14px;border-radius:8px;margin-left:6px">匯出全部</button>
-    <div id="caseList" style="font-size:14px;line-height:1.7;margin-top:10px"></div>
-  </div>
-  <div class="card footer" style="margin-top:12px">
-    <b>待 Papa 同現有 app 核對嘅慣例：</b><br>
-    1. 晚子時換日：23:00 起用翌日日柱（原型暫用）。<br>
-    2. 值符星／值使門落中五宮時寄坤二宮；旬首遁儀在中五宮時取坤二原星原門。<br>
-    3. 刑標記暫只標寄干擊刑：四局截圖中唯一「刑」字在寄干，天盤六儀擊刑未見標記，
-    同傳統標法可能唔同，待更多截圖確認先補。<br>
-    節氣時刻以天文算法計太陽視黃經，誤差約一分鐘內；分析：事業／財運／感情／健康，透明計分，權重可調。
-  </div>
   </div>
 </div>
 
 <div id="bottomBar" style="position:fixed;left:0;right:0;bottom:0;background:#0a1633;display:flex;z-index:99;padding-bottom:env(safe-area-inset-bottom)">
-  <button id="tabPan" style="flex:1;padding:14px;border:none;background:transparent;color:#fff;font-size:16px">排盤</button>
-  <button id="tabNotes" style="flex:1;padding:14px;border:none;background:transparent;color:#fff;font-size:16px">學習筆記</button>
+  <button id="tabPan" style="flex:1;padding:14px;border:none;background:transparent;color:#fff;font-size:15px">排盤</button>
+  <button id="tabNotes" style="flex:1;padding:14px;border:none;background:transparent;color:#fff;font-size:15px">學習筆記</button>
+  <button id="tabCases" style="flex:1;padding:14px;border:none;background:transparent;color:#fff;font-size:15px">案例</button>
+  <button id="tabSettings" style="flex:1;padding:14px;border:none;background:transparent;color:#fff;font-size:15px">設置</button>
 </div>
 <script src="qimen.js"></script><script src="html2canvas.min.js"></script>
 <script>
@@ -212,7 +212,7 @@
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('button'), function(b){ b.onclick = function(){
       var i = +b.getAttribute('data-i'), cases2 = loadCases(), c = cases2[i];
-      if (b.getAttribute('data-act') === 'load') { dtInput.value = c.dt; shiyouInput.value = c.shiyou || ''; currentCat = c.category; if (c.picks) customPicks = c.picks; drawCatBtns(); drawCustomPick(); render(); window.scrollTo(0,0); }
+      if (b.getAttribute('data-act') === 'load') { dtInput.value = c.dt; shiyouInput.value = c.shiyou || ''; currentCat = c.category; if (c.picks) customPicks = c.picks; drawCatBtns(); drawCustomPick(); window.__castDone=true; render(); showTab('pan'); window.scrollTo(0,0); }
       else if (b.getAttribute('data-act') === 'outcome') { var t = prompt('應驗記錄（實際結果點）', c.outcome || ''); if (t !== null) { c.outcome = t; storeCases(cases2); drawCases(); } }
       else if (confirm('刪除呢個案例？')) { cases2.splice(i,1); storeCases(cases2); drawCases(); }
     }; });
@@ -271,16 +271,26 @@
     }).catch(function(){ if(cloudToken) cloudSync(); });
   } else if(cloudToken){ cloudStatus('已登入雲端'); cloudSync(); }
 
-  function showTab(notes){
-    document.getElementById('notesPage').style.display = notes ? 'block' : 'none';
-    document.getElementById('panPage').style.display = notes ? 'none' : 'block';
-    document.getElementById('tabPan').style.background = notes ? '#fff' : '#0a1633';
-    document.getElementById('tabPan').style.color = notes ? '#111' : '#fff';
-    document.getElementById('tabNotes').style.background = notes ? '#0a1633' : '#fff';
-    document.getElementById('tabNotes').style.color = notes ? '#fff' : '#111';
+  function showTab(name){
+    var pages={pan:'panPage',notes:'notesPage',cases:'casesPage',settings:'settingsPage'};
+    // pan tab shows input + chartArea; notes/cases/settings hide chart+input handled below
+    document.getElementById('notesPage').style.display = name==='notes' ? 'block' : 'none';
+    document.getElementById('casesPage').style.display = name==='cases' ? 'block' : 'none';
+    document.getElementById('settingsPage').style.display = name==='settings' ? 'block' : 'none';
+    document.getElementById('inputCard').style.display = name==='pan' ? 'block' : 'none';
+    document.getElementById('chartArea').style.display = (name==='pan' && window.__castDone) ? 'block' : 'none';
+    [['tabPan','pan'],['tabNotes','notes'],['tabCases','cases'],['tabSettings','settings']].forEach(function(pair){
+      var b=document.getElementById(pair[0]);
+      b.style.background = name===pair[1] ? '#fff' : 'transparent';
+      b.style.color = name===pair[1] ? '#0a1633' : '#fff';
+      b.style.borderRadius = '12px 12px 0 0';
+    });
+    window.__curTab=name;
   }
-  document.getElementById('tabPan').onclick = function(){ showTab(false); };
-  document.getElementById('tabNotes').onclick = function(){ showTab(true); };
+  document.getElementById('tabPan').onclick = function(){ showTab('pan'); };
+  document.getElementById('tabNotes').onclick = function(){ showTab('notes'); };
+  document.getElementById('tabCases').onclick = function(){ showTab('cases'); };
+  document.getElementById('tabSettings').onclick = function(){ showTab('settings'); };
   showTab(false);
   var shiyouInput = document.getElementById('shiyou');
 
@@ -375,8 +385,8 @@
     }).join('');
   }
 
-  document.getElementById('cast').addEventListener('click', render);
-  document.getElementById('now').addEventListener('click', function () { setNow(); render(); });
+  document.getElementById('cast').addEventListener('click', function(){ window.__castDone=true; render(); showTab('pan'); document.getElementById('chartArea').scrollIntoView({behavior:'smooth'}); });
+  document.getElementById('now').addEventListener('click', function () { setNow(); window.__castDone=true; render(); showTab('pan'); });
 
   document.getElementById('shotBtn').onclick = function () {
     var bar = document.getElementById('bottomBar');
@@ -396,6 +406,7 @@
   };
   setNow();
   render();
+  showTab('pan');
 })();
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
