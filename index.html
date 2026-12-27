@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲專屬工具 v0.35</title>
+<title>奇門遁甲專屬工具 v0.36</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -21,7 +21,7 @@
   input[type="datetime-local"], input[type="text"] {
     width: 100%; font-size: 16px; padding: 9px; border: 1px solid #c9bfa5;
     border-radius: 8px; background: #fffdf7; color: #222;
-  }
+  box-sizing:border-box;max-width:100%;}
   .buttons { display: flex; gap: 8px; margin-top: 12px; }
   button {
     flex: 1; font-size: 16px; padding: 10px; border-radius: 8px; cursor: pointer;
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div class="wrap" style="padding-bottom:80px">
-  <h1>奇門遁甲專屬工具 <span class="version">v0.35</span></h1>
+  <h1>奇門遁甲專屬工具 <span class="version">v0.36</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局</div>
 
   <div class="card" id="inputCard">
@@ -95,13 +95,31 @@
 
   <div id="chartArea" style="display:none">
   <div class="card">
-    <button id="shotBtn" type="button" style="float:right;width:40px;height:40px;border-radius:50%;border:none;background:#0a1633;color:#fff;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0;line-height:1">📷</button><div class="shiyou" id="shiyouDisplay"></div>
+    <button id="shotBtn" type="button" style="float:right;width:40px;height:40px;border-radius:50%;border:none;background:#0a1633;color:#fff;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0;line-height:1">📷</button><button id="saveCaseTop" type="button" style="float:right;margin-right:8px;padding:10px 14px;border-radius:20px;border:none;background:#0a1633;color:#fff;font-size:14px">儲存案例</button><div class="shiyou" id="shiyouDisplay"></div>
     <div class="pillars" id="pillars"></div>
     <div class="info-line" id="info"></div>
   </div>
 
 
 
+  <div id="panPage">
+  <div class="grid" id="grid"></div>
+  <div class="legend">
+    每宮：左上灰字＝暗干（八門對應地盤）、中上＝八神、右上＝標記（黃圈「馬」驛馬、黃圈「空」時空、灰圈「空」日空）；
+    星左＝寄干（中宮干隨天禽寄天芮宮，「刑」＝天盤干/寄干擊刑）、中＝九星（天芮顯示「禽芮」；下劃線＝值符星）、
+    星右＝天盤干（「墓」＝天盤干入墓）；下中＝八門（下劃線＝值使門，「迫」＝門迫）；
+    左下＝地盤八神單字（中五宮「常」）同宮名方位、中下＝宮數、右下＝地盤干。
+    紅框＝時干（時干甲框遁儀）。中五宮只顯示地盤干同「常」。
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div style="font-weight:700;margin-bottom:8px">分析</div>
+    <div id="catBtns" style="margin-bottom:8px"></div><div id="customPick" style="margin-bottom:8px;display:none"></div>
+    <div id="analysis" style="font-size:14px;line-height:1.8"></div>
+  </div>
+
+  </div>
+  </div>
   <div id="notesPage" class="card" style="display:none;font-size:14.5px;line-height:1.9">
     <b>九宮方位五行</b><br>
     巽四東南木、離九南火、坤二西南土、震三東木、中五中央土、兌七西金、艮八東北土、坎一北水、乾六西北金。南上北下，同地圖相反。<br><br>
@@ -125,23 +143,6 @@
     吉：值符貴人上司大局、九天高遠進取聲勢、六合合作和合中介、太陰暗中貴人謀劃。中平：九地穩守低調遲緩。凶：騰蛇虛驚纏繞變幻、勾陳牽連田土遲滯、白虎威權競爭傷災、朱雀口舌文書是非、玄武暗昧欺騙失物。陽遁用勾陳朱雀，陰遁用白虎玄武。<br><br>
     <b>排盤慣例（已同原 app 核對）</b><br>
     時家轉盤拆補；晚子23:00起用下一日；交節時刻截斷至整點換節氣；值符值使落中五寄坤二；暗干取八門對應地盤。
-  </div>
-  <div id="panPage">
-  <div class="grid" id="grid"></div>
-  <div class="legend">
-    每宮：左上灰字＝暗干（八門對應地盤）、中上＝八神、右上＝標記（黃圈「馬」驛馬、黃圈「空」時空、灰圈「空」日空）；
-    星左＝寄干（中宮干隨天禽寄天芮宮，「刑」＝天盤干/寄干擊刑）、中＝九星（天芮顯示「禽芮」；下劃線＝值符星）、
-    星右＝天盤干（「墓」＝天盤干入墓）；下中＝八門（下劃線＝值使門，「迫」＝門迫）；
-    左下＝地盤八神單字（中五宮「常」）同宮名方位、中下＝宮數、右下＝地盤干。
-    紅框＝時干（時干甲框遁儀）。中五宮只顯示地盤干同「常」。
-  </div>
-
-  <div class="card" style="margin-top:12px">
-    <div style="font-weight:700;margin-bottom:8px">分析</div>
-    <div id="catBtns" style="margin-bottom:8px"></div><div id="customPick" style="margin-bottom:8px;display:none"></div>
-    <div id="analysis" style="font-size:14px;line-height:1.8"></div>
-  </div>
-
   </div>
   <div id="casesPage" style="display:none">  <div class="card" style="margin-top:12px">
     <div style="font-weight:700;margin-bottom:8px">案例</div>
@@ -227,6 +228,7 @@
       else if (confirm('刪除呢個案例？')) { cases2.splice(i,1); storeCases(cases2); drawCases(); }
     }; });
   }
+  document.getElementById('saveCaseTop').onclick = function(){ document.getElementById('saveCase').click(); };
   document.getElementById('saveCase').onclick = function(){
     if (!lastAnalysis) return;
     var cases = loadCases();
@@ -342,7 +344,7 @@
     }).join('　');
     document.getElementById('info').innerHTML =
       '<b>' + r.juLabel + '</b>　' + r.term.name + r.yuan + '（符頭' + r.fuTou + '起第' + r.yuanDay + '天）<br>'
-      + r.term.name + '交節：' + Qimen.formatHkt(r.term.utcMs) + '　下一節氣' + r.term.nextName + '：' + Qimen.formatHkt(r.term.nextUtcMs) + '<br>'
+      + r.term.name + '交節：' + Qimen.formatHkt(r.term.utcMs) + '<br>下一節氣' + r.term.nextName + '：' + Qimen.formatHkt(r.term.nextUtcMs) + '<br>'
       + '值符：' + r.zhiFu.xunHead + r.zhiFu.dunYi + '　' + r.zhiFu.star + '落' + Qimen.PALACES[r.zhiFu.palace].name
       + (r.conventions.zhiFuJiGong ? '（中五寄坤二，待核對）' : '') + '<br>'
       + '值使：' + r.zhiShi.gate + '落' + Qimen.PALACES[r.zhiShi.palace].name
