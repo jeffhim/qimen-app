@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲排盤 v0.27</title>
+<title>奇門遁甲排盤 v0.28</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div class="wrap" style="padding-bottom:80px">
-  <h1>奇門遁甲排盤 <span class="version">v0.27</span></h1>
+  <h1>奇門遁甲排盤 <span class="version">v0.28</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局・無廣告原型</div>
 
   <div class="card">
@@ -142,7 +142,13 @@
   </div>
 
   <div class="card" style="margin-top:12px">
-    <div style="font-weight:700;margin-bottom:8px">案例儲存（存喺呢部機）</div>
+    <div style="font-weight:700;margin-bottom:8px">案例儲存（本機＋雲端）</div>
+    <div id="cloudBox" style="margin-bottom:10px;font-size:14px">
+      <input id="cloudEmail" type="email" placeholder="Our Journey 登入電郵" style="padding:8px;width:45%">
+      <input id="cloudPw" type="password" placeholder="密碼" style="padding:8px;width:30%">
+      <button id="cloudLogin" style="padding:8px 12px;border-radius:8px">雲端登入同步</button>
+      <span id="cloudStatus" style="color:#777"></span>
+    </div>
     <button id="saveCase" style="padding:8px 14px;border-radius:8px">儲存呢個盤做案例</button>
     <button id="exportCases" style="padding:8px 14px;border-radius:8px;margin-left:6px">匯出全部</button>
     <div id="caseList" style="font-size:14px;line-height:1.7;margin-top:10px"></div>
@@ -211,13 +217,45 @@
     if (!lastAnalysis) return;
     var cases = loadCases();
     cases.unshift({ dt: dtInput.value, shiyou: shiyouInput.value.trim(), category: currentCat, picks: currentCat === '自訂用神' ? customPicks.slice() : null, total: lastAnalysis.total, verdict: lastAnalysis.verdict, outcome: '', savedAt: new Date().toISOString() });
-    storeCases(cases); drawCases(); alert('儲存咗');
+    storeCases(cases); drawCases(); cloudSync(); alert('儲存咗');
   };
   document.getElementById('exportCases').onclick = function(){
     var blob = new Blob([JSON.stringify(loadCases(), null, 2)], {type:'application/json'});
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'qimen-cases.json'; a.click();
   };
   drawCases();
+
+  var SB_URL='https://ouykmgyrfstiwrgohsrt.supabase.co', SB_KEY='sb_publishable_1sdQEFBvaoO8jH7UfsHIiw_AJd4RKm8';
+  var cloudToken=localStorage.getItem('qimenCloudToken')||'', cloudUid=localStorage.getItem('qimenCloudUid')||'';
+  function cloudStatus(t){ document.getElementById('cloudStatus').textContent=t; }
+  function cloudSync(){
+    if(!cloudToken) return;
+    fetch(SB_URL+'/rest/v1/qimen_cases?select=id,data&order=created_at.desc',{headers:{apikey:SB_KEY,Authorization:'Bearer '+cloudToken}})
+    .then(function(r){return r.json();}).then(function(rows){
+      if(!Array.isArray(rows)) throw new Error('load');
+      var local=loadCases(), seen={};
+      rows.forEach(function(row){ seen[row.data.savedAt]=1; });
+      var toPush=local.filter(function(c){ return !seen[c.savedAt]; });
+      var merged=rows.map(function(r){return r.data;}).concat(toPush);
+      merged.sort(function(a,b){ return (b.savedAt||'').localeCompare(a.savedAt||''); });
+      storeCases(merged); drawCases();
+      return Promise.all(toPush.map(function(c){
+        return fetch(SB_URL+'/rest/v1/qimen_cases',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+cloudToken,'Content-Type':'application/json'},body:JSON.stringify({owner:cloudUid,data:c})});
+      }));
+    }).then(function(){ cloudStatus('雲端同步完成'); })
+    .catch(function(){ cloudStatus('雲端同步失敗，本機照用'); });
+  }
+  document.getElementById('cloudLogin').onclick=function(){
+    fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({email:document.getElementById('cloudEmail').value.trim(),password:document.getElementById('cloudPw').value})})
+    .then(function(r){return r.json();}).then(function(d){
+      if(!d.access_token) throw new Error('login');
+      cloudToken=d.access_token; cloudUid=d.user.id;
+      localStorage.setItem('qimenCloudToken',cloudToken); localStorage.setItem('qimenCloudUid',cloudUid);
+      cloudStatus('登入成功，同步緊…'); cloudSync();
+    }).catch(function(){ cloudStatus('登入失敗，檢查電郵密碼'); });
+  };
+  if(cloudToken){ cloudStatus('已登入雲端'); cloudSync(); }
 
   function showTab(notes){
     document.getElementById('notesPage').style.display = notes ? 'block' : 'none';
