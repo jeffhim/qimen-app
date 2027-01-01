@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲專屬工具 v0.38</title>
+<title>奇門遁甲專屬工具 v0.39</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -18,8 +18,8 @@
   .card { background: #fff; border: 1px solid #ddd2bd; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
   label { display: block; font-size: 13px; color: #555; margin: 8px 0 4px; }
   label:first-child { margin-top: 0; }
-  input[type="datetime-local"], input[type="text"] {
-    width: 100%; font-size: 16px; padding: 9px; border: 1px solid #c9bfa5;
+  input[type="datetime-local"], input[type="text"], select {
+    width: 100%; min-width:0; -webkit-appearance:none; appearance:none; font-size: 16px; padding: 9px; border: 1px solid #c9bfa5;
     border-radius: 8px; background: #fffdf7; color: #222;
   box-sizing:border-box;max-width:100%;}
   .buttons { display: flex; gap: 8px; margin-top: 12px; }
@@ -76,7 +76,7 @@
   .card { border:none; border-radius:20px; box-shadow:0 4px 16px rgba(180,140,200,.15); }
   button { border:none; background:linear-gradient(135deg,#f2a7c3,#a7c8f2); border-radius:999px; font-weight:600; }
   button.secondary { background:#fff; color:#7a5aa6; border:2px solid #e3d4f2; }
-  input[type="datetime-local"], input[type="text"] { border:2px solid #e3d4f2; border-radius:14px; background:#fff; }
+  input[type="datetime-local"], input[type="text"], select { border:2px solid #e3d4f2; border-radius:14px; background:#fff; }
   .cell { border:2px solid #f0e2f2; border-radius:16px; }
   .cell.centre { background:#fdf3f7; }
   .pillars .head { background:#c9b6e8; border-radius:10px 10px 0 0; }
@@ -90,11 +90,27 @@
 </head>
 <body>
 <div class="wrap" style="padding-bottom:80px">
-  <h1>奇門遁甲專屬工具 <span class="version">v0.38</span></h1>
+  <h1>奇門遁甲專屬工具 <span class="version">v0.39</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局</div>
 
   <div class="card" id="inputCard">
-    <label for="dt">日期時間（香港時間）</label>
+    <label for="tz">占卜地區（當地時間）</label>
+    <select id="tz">
+      <option value="Asia/Hong_Kong" selected>香港</option>
+      <option value="Asia/Taipei">台灣</option>
+      <option value="Asia/Shanghai">中國內地</option>
+      <option value="Asia/Tokyo">日本</option>
+      <option value="Asia/Seoul">韓國</option>
+      <option value="Asia/Singapore">新加坡</option>
+      <option value="Asia/Bangkok">泰國</option>
+      <option value="Australia/Sydney">澳洲悉尼</option>
+      <option value="Europe/London">英國倫敦</option>
+      <option value="Europe/Paris">法國巴黎</option>
+      <option value="America/New_York">美國紐約</option>
+      <option value="America/Los_Angeles">美國洛杉磯</option>
+      <option value="America/Toronto">加拿大多倫多</option>
+    </select>
+    <label for="dt">日期時間（所選地區當地時間）</label>
     <input type="datetime-local" id="dt">
     <label for="shiyou">事由（可選）</label>
     <input type="text" id="shiyou" placeholder="例如：問工作">
@@ -102,7 +118,7 @@
       <button id="cast" type="button">排盤</button>
       <button id="now" type="button" class="secondary">用而家時間</button>
     </div>
-    <div class="note">輸入時間一律當香港牆鐘時間，唔會做時區轉換。</div>
+    <div class="note">占卜用問事者當地時間。揀地區後，「用而家時間」會自動填嗰個地區而家嘅時間；手動輸入就填當地牆鐘時間。</div>
   </div>
 
   <div id="chartArea" style="display:none">
@@ -320,9 +336,10 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function setNow() {
-    var d = new Date();
-    dtInput.value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
-      + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    var tz = document.getElementById('tz').value;
+    var parts = new Intl.DateTimeFormat('en-CA', {timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date());
+    var m = {}; parts.forEach(function(x){ m[x.type] = x.value; });
+    dtInput.value = m.year + '-' + m.month + '-' + m.day + 'T' + m.hour + ':' + m.minute;
   }
   function elClass(element) { return 'el-' + element; }
   function stemSpan(stem, cls, highlight) {
