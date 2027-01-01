@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奇門遁甲專屬工具 v0.39</title>
+<title>奇門遁甲專屬工具 v0.40</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -90,7 +90,7 @@
 </head>
 <body>
 <div class="wrap" style="padding-bottom:80px">
-  <h1>奇門遁甲專屬工具 <span class="version">v0.39</span></h1>
+  <h1>奇門遁甲專屬工具 <span class="version">v0.40</span></h1>
   <div class="subtitle">時家奇門・轉盤・拆補取局</div>
 
   <div class="card" id="inputCard">
@@ -149,28 +149,16 @@
   </div>
   </div>
   <div id="notesPage" class="card" style="display:none;font-size:14.5px;line-height:1.9">
-    <b>九宮方位五行</b><br>
-    巽四東南木、離九南火、坤二西南土、震三東木、中五中央土、兌七西金、艮八東北土、坎一北水、乾六西北金。南上北下，同地圖相反。<br><br>
-    <b>五行生剋</b><br>
-    相生：木生火、火生土、土生金、金生水、水生木。相剋：木剋土、土剋水、水剋火、火剋金、金剋木。<br><br>
-    <b>十天干</b><br>
-    甲乙木、丙丁火、戊己土、庚辛金、壬癸水；奇數位陽、偶數位陰。三奇乙丙丁，六儀戊己庚辛壬癸，甲遁入六儀。<br><br>
-    <b>十二地支</b><br>
-    四正：子北水、卯東木、午南火、酉西金。拍檔：亥水、寅木、巳火、申金。淨低辰戌丑未全部土。空亡：一旬剩低兩個地支。<br><br>
-    <b>四盤</b><br>
-    地盤三奇六儀固定唔郁；天盤九星、人盤八門、神盤八神會轉。地盤次序戊己庚辛壬癸丁丙乙，陽遁順排、陰遁逆排。<br><br>
-    <b>八門（人盤）</b><br>
-    吉：休門休養貴人、生門生機財源、開門開創事業。中平：景門文書名聲、杜門阻塞技術。凶：傷門競爭損傷、死門停滯結束、驚門口舌驚恐。本位唔等於落宮，門會轉；門俾宮剋叫門迫。<br><br>
-    <b>九星（天盤）</b><br>
-    九星代表天時、性格同事情嘅氣質，分陰陽：陽星蓬任沖輔禽，陰星英芮柱心。<br>
-    吉星：天心（陰金）貴人醫療謀略，心思縝密，適合策劃求醫搵貴人；天任（陽土）擔當田產穩重，任勞任怨，適合守業置業長期耕耘；天輔（陽木）文化貴人輔助，適合讀書考試文書。<br>
-    中平：天沖（陽木）行動衝勁變動，適合主動出擊，太急會撞板；天禽（陽土）中正包容，本位中五寄坤二，邊度有佢邊度穩陣啲；天英（陰火）名聲文書火氣，適合出名宣傳，火氣大易口舌。<br>
-    凶星：天柱（陰金）口舌破壞阻隔，事情受阻易爭拗；天芮（陰土）疾病問題拖延，病星，健康分析用佢做用神；天蓬（陽水）風險盜賊水險，暗中損失冒險唔見嘢。<br>
-    記法：心任輔吉，柱芮蓬凶，沖禽英中間。<br><br>
-    <b>八神（神盤）</b><br>
-    吉：值符貴人上司大局、九天高遠進取聲勢、六合合作和合中介、太陰暗中貴人謀劃。中平：九地穩守低調遲緩。凶：騰蛇虛驚纏繞變幻、勾陳牽連田土遲滯、白虎威權競爭傷災、朱雀口舌文書是非、玄武暗昧欺騙失物。陽遁用勾陳朱雀，陰遁用白虎玄武。<br><br>
-    <b>排盤慣例（已同原 app 核對）</b><br>
-    時家轉盤拆補；晚子23:00起用下一日；交節時刻截斷至整點換節氣；值符值使落中五寄坤二；暗干取八門對應地盤。
+    <div style="font-weight:700;margin-bottom:4px">學習筆記（撳分類展開）</div>
+    <details style="border-bottom:1px solid #f0e2f2;padding:8px 0"><summary style="font-weight:700;cursor:pointer;color:#7a5aa6">基礎：九宮五行干支</summary><div style="padding-top:6px">九宮：巽四東南木、離九南火、坤二西南土、震三東木、中五中央土、兌七西金、艮八東北土、坎一北水、乾六西北金。南上北下。<br>相生木火土金水，相剋木土水火金（跳一個）。<br>天干甲乙木丙丁火戊己土庚辛金壬癸水；三奇乙丙丁，六儀戊己庚辛壬癸。<br>地支四正子水卯木午火酉金，拍檔亥寅巳申，辰戌丑未土。空亡一旬剩兩個地支，填實嗰日事情先郁。</div></details>
+    <details style="border-bottom:1px solid #f0e2f2;padding:8px 0"><summary style="font-weight:700;cursor:pointer;color:#7a5aa6">四盤八門九星八神</summary><div style="padding-top:6px">地盤固定，天盤九星、人盤八門、神盤八神會轉。<br>吉門休生開，中平景杜，凶傷死驚。門俾宮剋／門剋宮都係阻滯。<br>吉星心任輔，中平沖禽英，凶柱芮蓬。陽星蓬任沖輔禽，陰星英芮柱心。<br>吉神符天合陰，中平九地，凶蛇陳虎雀武。</div></details>
+    <details style="border-bottom:1px solid #f0e2f2;padding:8px 0"><summary style="font-weight:700;cursor:pointer;color:#7a5aa6">旺相休囚死（季節）</summary><div style="padding-top:6px">季節按節氣月令，唔係西曆溫度。春木旺火相水休金囚土死；夏火旺土相木休水囚金死；秋金旺水相土休火囚木死；冬水旺木相金休土囚火死；四季交接土旺。旺相力量強，休囚死弱。</div></details>
+    <details style="border-bottom:1px solid #f0e2f2;padding:8px 0"><summary style="font-weight:700;cursor:pointer;color:#7a5aa6">用神點揀</summary><div style="padding-top:6px">日干本人，時干件事／對方，值符上司大局。事業開門，財運生門＋戊，感情六合＋乙庚，健康天芮＋死門（越弱病越輕），考試景門＋天輔。問緣份六合行先，問相處乙庚行先，問我點做日干行先。庚代表男方角色，日干代表真人，唔一致以日干為準。</div></details>
+    <details style="border-bottom:1px solid #f0e2f2;padding:8px 0"><summary style="font-weight:700;cursor:pointer;color:#7a5aa6">格局</summary><div style="padding-top:6px">奇儀相合：天盤干同地盤干成合（乙庚、丙辛、丁壬、戊癸、甲己合），主牽連、有人幫、傾得成；吉門好合，凶門纏繞。<br>值符飛宮：天盤戊加地盤庚，吉事不吉、凶事更凶，唔好硬推。<br>天乙伏宮：庚加戊，百事不宜謀，想諗但推唔郁。<br>青龍返首戊丙、飛鳥跌穴丙戊吉；青龍逃走乙辛、白虎猖狂辛乙、大格庚癸、刑格庚己凶。<br>三奇得使：三奇臨值使門，百事皆宜。奇遊祿位乙震三丙巽四丁離九。<br>擊刑：戊震三、己坤二、庚艮八、辛離九、壬癸巽四，力量受制唔順。<br>入墓：力量收藏發揮唔到。門迫：門宮相剋，環境阻滯。</div></details>
+    <details style="border-bottom:1px solid #f0e2f2;padding:8px 0"><summary style="font-weight:700;cursor:pointer;color:#7a5aa6">感情婚姻</summary><div style="padding-top:6px">六合緣份本身，乙女方，庚男方。乙庚宮五行相生扶持、相剋拗撬、比和同氣。玄武天蓬暗昧象，唔可以斷定第三者，要溝通核實。騰蛇多數虛驚。應期睇空亡填實、馬星動。</div></details>
+    <details style="border-bottom:1px solid #f0e2f2;padding:8px 0"><summary style="font-weight:700;cursor:pointer;color:#7a5aa6">事業工作</summary><div style="padding-top:6px">開門事業，值符上司。開門吉星吉神有機會；空亡承諾未落實；馬星變動消息。日干生開門付出多，開門生我有助力。</div></details>
+    <details style="border-bottom:1px solid #f0e2f2;padding:8px 0"><summary style="font-weight:700;cursor:pointer;color:#7a5aa6">財運生意</summary><div style="padding-top:6px">生門財源，戊資本。生門吉星吉神有財；戊擊刑／傷門天蓬資本消耗暗失；日干生生門付出先生財；資本剋財源投資拖住收入。</div></details>
+    <details style="border-bottom:1px solid #f0e2f2;padding:8px 0"><summary style="font-weight:700;cursor:pointer;color:#7a5aa6">排盤慣例</summary><div style="padding-top:6px">時家轉盤拆補；晚子23:00下一日；交節截斷整點；值符值使落中五寄坤二；占卜用問事者當地時間。</div></details>
   </div>
   <div id="casesPage" style="display:none">  <div class="card" style="margin-top:12px">
     <div style="font-weight:700;margin-bottom:8px">案例</div>
